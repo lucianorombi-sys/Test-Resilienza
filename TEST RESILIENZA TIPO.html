@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Non è la tua fragilità il problema. È come resisti.</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --primary: #243447;
+      --primary-soft: #314b63;
+      --accent: #7a8fa6;
+      --line: #d9e0e7;
+      --text: #1f2933;
+      --muted: #66788a;
+      --success: #2f5d50;
+      --warning: #8a6d3b;
+      --danger: #7a3e3e;
+      --shadow: 0 18px 45px rgba(36, 52, 71, 0.14);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2f5 0%, #f7f8fa 50%, #e7edf2 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      border: 1px solid rgba(217, 224, 231, 0.9);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      padding: 14px 4px 20px;
+    }
+
+    .label {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #edf2f6;
+      color: var(--primary-soft);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: clamp(1.9rem, 7vw, 3rem);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 1.45rem;
+      margin: 0 0 16px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 18px auto 0;
+      max-width: 560px;
+    }
+
+    .curators {
+      margin-top: 22px;
+      color: var(--primary-soft);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .instagram {
+      margin-top: 6px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .intro-box {
+      background: #f5f7f9;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 22px 0;
+      color: #34495e;
+      line-height: 1.5;
+      font-size: 0.96rem;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .secondary-btn {
+      background: #e8edf2;
+      color: var(--primary);
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 9px;
+      background: #e8edf2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question {
+      font-size: 1.28rem;
+      line-height: 1.45;
+      color: var(--primary);
+      margin: 10px 0 20px;
+      font-weight: 700;
+    }
+
+    .answers {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer {
+      width: 100%;
+      text-align: left;
+      background: #f6f8fa;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 600;
+      padding: 15px 16px;
+      border-radius: 15px;
+    }
+
+    .answer.selected {
+      background: #e6edf3;
+      border-color: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary-soft);
+    }
+
+    .result-score {
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--primary);
+      font-weight: 800;
+      margin: 12px 0;
+    }
+
+    .result-title {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      background: #edf2f6;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .result-text {
+      line-height: 1.65;
+      color: #34495e;
+      font-size: 1.02rem;
+    }
+
+    .area-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .area {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+      background: #f8fafb;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .area strong {
+      color: var(--primary);
+    }
+
+    .area span {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 22px;
+      padding: 14px;
+      border-left: 4px solid var(--accent);
+      background: #f5f7f9;
+      color: #44596b;
+      line-height: 1.5;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+
+
+
+    .micro-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: -4px 0 18px;
+      font-style: italic;
+    }
+
+    .share-box {
+      margin-top: 24px;
+      background: #f0f4f7;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      color: #34495e;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .copied {
+      margin-top: 10px;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .card {
+        padding: 22px;
+        border-radius: 20px;
+      }
+
+      .question {
+        font-size: 1.16rem;
+      }
+
+      button {
+        font-size: 0.96rem;
+      }
+
+      .result-score {
+        font-size: 2.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="startScreen" class="card">
+      <div class="header">
+        <div class="label">Test orientativo non diagnostico</div>
+        <h1>Non è la tua fragilità il problema.<br>È come resisti.</h1>
+        <p class="subtitle">
+          Questo test rivela che tipo di resilienza stai usando… e dove tende a cedere quando la pressione aumenta.
+        </p>
+        <div class="curators">
+          A cura Dott. L. Rombi Psicologo Psicoterapeuta<br>
+          e Dott.ssa E. Beani Mediatrice Familiare
+        </div>
+        <div class="instagram">Instagram: @Therapistatwork</div>
+      </div>
+
+      <div class="intro-box">
+        Ti bastano 2 minuti. Non cercare la risposta perfetta: scegli quella più vera. Il risultato non ti giudica, ti restituisce una direzione.
+      </div>
+
+      <button class="primary-btn" onclick="startTest()">Scopri il tuo profilo</button>
+    </section>
+
+    <section id="testScreen" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-text">
+          <span id="questionCounter">Domanda 1 di 12</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2>Quanto ti rappresenta questa affermazione?</h2>
+      <div class="micro-note">Rispondi di impulso, non di testa.</div>
+      <div id="questionText" class="question"></div>
+
+      <div id="answers" class="answers"></div>
+
+      <div class="button-row">
+        <button id="backBtn" class="secondary-btn" onclick="previousQuestion()">Indietro</button>
+        <button id="nextBtn" class="primary-btn" onclick="nextQuestion()" disabled>Avanti</button>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="card hidden">
+      <h2>Il tuo profilo di resilienza</h2>
+      <div class="result-score"><span id="totalScore"></span>/60</div>
+      <div id="resultTitle" class="result-title"></div>
+      <div id="resultText" class="result-text"></div>
+
+      <div class="share-box">
+        Se ti sei riconosciuto, non è un caso.<br>
+        Salva questo risultato. Tra qualche mese, riguardalo: capirai se sei rimasto lo stesso… o sei cambiato.<br><br>
+        Condividilo con qualcuno che pensi abbia bisogno di leggerlo.
+        <div id="copiedMsg" class="copied hidden">Risultato copiato. Puoi incollarlo in WhatsApp, Instagram o dove preferisci.</div>
+      </div>
+
+      <h2 style="margin-top:26px;">Lettura per aree</h2>
+      <div id="areaScores" class="area-grid"></div>
+
+      <div class="note">
+        Questo test ha finalità conoscitive e di auto-riflessione.
+        Non sostituisce una valutazione psicologica professionale né ha valore diagnostico.
+      </div>
+
+      <div class="button-row">
+        <button class="secondary-btn" onclick="restartTest()">Ricomincia</button>
+        <button class="secondary-btn" onclick="shareResult()">Condividi il risultato</button>
+        <button class="primary-btn" onclick="window.print()">Stampa o salva PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      "Quando vivo una difficoltà, riesco a mantenere una visione lucida della situazione.",
+      "Anche sotto stress, riesco a gestire le mie emozioni senza esserne travolto.",
+      "Quando qualcosa va male, riesco a trovare un significato o un insegnamento.",
+      "Mi sento in grado di chiedere aiuto quando ne ho bisogno.",
+      "Dopo una delusione, riesco a rimettermi in movimento in tempi relativamente brevi.",
+      "Ho fiducia nelle mie capacità di affrontare situazioni nuove o impreviste.",
+      "Riesco a tollerare l’incertezza senza bisogno di controllare tutto.",
+      "Quando fallisco, evito di giudicarmi in modo eccessivamente duro.",
+      "Riesco a mantenere relazioni di supporto anche nei momenti difficili.",
+      "So adattarmi ai cambiamenti anche quando non li ho scelti.",
+      "Riesco a distinguere ciò che dipende da me da ciò che non posso controllare.",
+      "Nei momenti difficili, riesco a mantenere una direzione o un obiettivo."
+    ];
+
+    const scale = [
+      "1 — Per niente vero per me",
+      "2 — Poco vero per me",
+      "3 — Abbastanza vero per me",
+      "4 — Molto vero per me",
+      "5 — Completamente vero per me"
+    ];
+
+    let currentQuestion = 0;
+    let answers = Array(questions.length).fill(null);
+
+    function showScreen(id) {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("testScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTest() {
+      currentQuestion = 0;
+      showScreen("testScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("questionText").textContent = q;
+      document.getElementById("questionCounter").textContent = `Domanda ${currentQuestion + 1} di ${questions.length}`;
+
+      const percent = Math.round(((currentQuestion) / questions.length) * 100);
+      document.getElementById("progressPercent").textContent = `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+
+      const answersBox = document.getElementById("answers");
+      answersBox.innerHTML = "";
+
+      scale.forEach((label, index) => {
+        const value = index + 1;
+        const btn = document.createElement("button");
+        btn.className = "answer" + (answers[currentQuestion] === value ? " selected" : "");
+        btn.textContent = label;
+        btn.onclick = () => selectAnswer(value);
+        answersBox.appendChild(btn);
+      });
+
+      document.getElementById("backBtn").disabled = currentQuestion === 0;
+      document.getElementById("nextBtn").disabled = answers[currentQuestion] === null;
+      document.getElementById("nextBtn").textContent = currentQuestion === questions.length - 1 ? "Vedi risultato" : "Avanti";
+    }
+
+    function selectAnswer(value) {
+      answers[currentQuestion] = value;
+      renderQuestion();
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (answers[currentQuestion] === null) return;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const total = answers.reduce((sum, value) => sum + value, 0);
+      document.getElementById("totalScore").textContent = total;
+
+      let title = "";
+      let text = "";
+
+      if (total <= 24) {
+        title = "Resiliente che assorbe";
+        text = "Non è che non sei forte. È che ti esaurisci troppo in fretta dentro le situazioni. Il problema non è la realtà: è che la vivi tutta insieme. La tua crescita passa da qui: imparare a reggere, senza collassare.";
+      } else if (total <= 36) {
+        title = "Resiliente intermittente";
+        text = "A volte reggi tutto. Altre volte basta poco per perdere il centro. Non ti manca la forza: ti manca continuità sotto pressione. La tua crescita è stabilizzare ciò che già hai.";
+      } else if (total <= 48) {
+        title = "Resiliente adattivo";
+        text = "Sai affrontare le difficoltà. Ma spesso resisti… senza trasformare. Il prossimo livello non è sopravvivere meglio: è usare ciò che vivi per evolvere.";
+      } else {
+        title = "Resiliente strutturato";
+        text = "Hai struttura. Hai tenuta. Hai direzione. Ma attenzione: chi regge tutto rischia di non ascoltare più il limite. La tua evoluzione è questa: non solo resistere, ma scegliere cosa vale davvero.";
+      }
+
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultText").textContent = text;
+
+      const areas = [
+        { name: "Area cognitiva", items: [0, 2, 10], desc: "capacità di dare senso" },
+        { name: "Area emotiva", items: [1, 7], desc: "regolazione interna" },
+        { name: "Area relazionale", items: [3, 8], desc: "supporto e connessione" },
+        { name: "Area comportamentale", items: [4, 5, 6, 9, 11], desc: "azione e adattamento" }
+      ];
+
+      const areaBox = document.getElementById("areaScores");
+      areaBox.innerHTML = "";
+      areas.forEach(area => {
+        const score = area.items.reduce((sum, idx) => sum + answers[idx], 0);
+        const max = area.items.length * 5;
+        const div = document.createElement("div");
+        div.className = "area";
+        div.innerHTML = `<div><strong>${area.name}</strong><br>${area.desc}</div><span>${score}/${max}</span>`;
+        areaBox.appendChild(div);
+      });
+
+      document.getElementById("progressFill").style.width = "100%";
+      showScreen("resultScreen");
+    }
+
+
+    function shareResult() {
+      const title = document.getElementById("resultTitle").textContent;
+      const score = document.getElementById("totalScore").textContent;
+      const text = `Ho fatto questo test sulla resilienza.
+
+Il mio profilo è: ${title}.
+Punteggio: ${score}/60.
+
+Il risultato mi ha colpito più del previsto. Provalo anche tu.`;
+
+      if (navigator.share) {
+        navigator.share({ title: "Test di resilienza", text: text }).catch(() => copyResult(text));
+      } else {
+        copyResult(text);
+      }
+    }
+
+    function copyResult(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("copiedMsg").classList.remove("hidden");
+      }).catch(() => {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        document.getElementById("copiedMsg").classList.remove("hidden");
+      });
+    }
+
+    function restartTest() {
+      currentQuestion = 0;
+      answers = Array(questions.length).fill(null);
+      showScreen("startScreen");
+    }
+  </script>
+</body>
+</html>
