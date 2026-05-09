@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test sullo Stile di Comunicazione Non Verbale</title>
+  <style>
+    :root {
+      --card:#ffffff; --text:#1f2933; --muted:#5f6b73;
+      --accent:#243b53; --accent2:#486581; --soft:#d9e2ec; --danger:#9b2c2c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(135deg,#f3f0ea 0%,#e7edf3 100%);
+      color:var(--text);
+      line-height:1.6;
+    }
+    .container { max-width:940px; margin:0 auto; padding:24px 16px 60px; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .hero,.result-card,.question-card,.progress-wrap {
+      background:var(--card);
+      border:1px solid rgba(72,101,129,.14);
+      box-shadow:0 16px 42px rgba(36,59,83,.11);
+    }
+    .hero { border-radius:30px; padding:34px 24px; text-align:center; }
+    .author { color:var(--accent2); font-weight:bold; letter-spacing:.03em; margin-bottom:18px; }
+    h1 { font-size:clamp(2rem,5vw,3.45rem); line-height:1.05; margin:0 0 18px; color:var(--accent); }
+    .subtitle { font-size:1.12rem; color:var(--muted); max-width:760px; margin:0 auto 20px; }
+    .notice {
+      background:#f8fafc; border-left:5px solid var(--accent2);
+      padding:16px 18px; border-radius:16px; text-align:left; color:var(--muted); margin-top:18px;
+    }
+    .btn {
+      border:none; background:var(--accent); color:#fff; padding:14px 24px;
+      border-radius:999px; font-size:1rem; cursor:pointer; margin:12px 6px 0;
+      font-family:inherit; box-shadow:0 8px 20px rgba(36,59,83,.24);
+    }
+    .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--soft); box-shadow:none; }
+    .question-card { border-radius:24px; padding:22px; margin-bottom:16px; }
+    .question-title { font-size:1.08rem; font-weight:bold; color:var(--accent); margin-bottom:14px; }
+    .options { display:grid; gap:10px; }
+    label.option {
+      display:flex; gap:10px; align-items:flex-start; background:#f8fafc;
+      border:1px solid var(--soft); border-radius:16px; padding:12px 14px; cursor:pointer;
+    }
+    label.option:hover { background:#eef3f8; }
+    input[type="radio"] { margin-top:5px; accent-color:var(--accent); }
+    .progress-wrap { border-radius:18px; padding:14px; margin-bottom:20px; position:sticky; top:8px; z-index:10; }
+    .progress-text { font-size:.95rem; color:var(--muted); margin-bottom:8px; text-align:center; }
+    .progress-bar { height:10px; background:#d9e2ec; border-radius:999px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:var(--accent2); transition:width .25s ease; }
+    .controls { text-align:center; margin-top:28px; }
+    .error {
+      display:none; color:var(--danger); background:#fff5f5; border:1px solid #fed7d7;
+      padding:12px 14px; border-radius:14px; margin-top:16px; text-align:center;
+    }
+    .result-card { border-radius:30px; padding:30px 22px; }
+    .result-title { font-size:2rem; color:var(--accent); margin:0 0 10px; line-height:1.15; }
+    .score { font-size:1.1rem; color:var(--accent2); font-weight:bold; margin-bottom:16px; }
+    h3 { color:var(--accent); margin-top:24px; }
+    .dimension-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:16px; }
+    .dimension { background:#f8fafc; border:1px solid var(--soft); border-radius:18px; padding:14px; }
+    .dimension strong { color:var(--accent); display:block; margin-bottom:4px; }
+    .small { font-size:.92rem; color:var(--muted); }
+    footer { text-align:center; color:var(--muted); font-size:.9rem; margin-top:26px; }
+    @media print {
+      .btn,.progress-wrap { display:none; }
+      body { background:#fff; }
+      .hero,.question-card,.result-card { box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <section id="intro" class="section active">
+    <div class="hero">
+      <div class="author">Dott. Luciano Rombi<br>Psicologo e Psicoterapeuta</div>
+      <h1>Che stile di comunicazione non verbale hai?</h1>
+      <p class="subtitle">Un test orientativo di 30 domande per comprendere i tuoi punti forti e le tue aree fragili nella comunicazione non verbale: sguardo, voce, postura, gesti, distanza, ascolto corporeo, coerenza e regolazione emotiva.</p>
+      <button class="btn" onclick="startTest()">Inizia il test</button>
+      <div class="notice"><strong>Nota importante:</strong> questo strumento ha finalità conoscitive e psicoeducative. Serve a riflettere sul proprio stile comunicativo, sui punti di forza e sugli aspetti migliorabili. Non è un test diagnostico e non sostituisce una valutazione clinica.</div>
+    </div>
+  </section>
+
+  <section id="test" class="section">
+    <div class="progress-wrap">
+      <div class="progress-text"><span id="answered">0</span>/30 risposte completate</div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+    <form id="quizForm"></form>
+    <div class="controls">
+      <button class="btn" onclick="calculateResult(event)">Scopri il risultato</button>
+      <div id="error" class="error">Rispondi a tutte le 30 domande prima di vedere il risultato.</div>
+    </div>
+  </section>
+
+  <section id="result" class="section">
+    <div class="result-card">
+      <h2 class="result-title" id="resultTitle"></h2>
+      <div class="score" id="scoreText"></div>
+      <p id="resultDescription"></p>
+      <h3>Punti forti e aree da potenziare</h3>
+      <p class="small">Le aree sotto indicate mostrano dove la tua comunicazione non verbale appare più solida e dove può diventare più consapevole, efficace e coerente.</p>
+      <div class="dimension-grid" id="dimensionGrid"></div>
+      <div class="notice" id="advice"></div>
+      <div class="controls">
+        <button class="btn" onclick="window.print()">Stampa o salva in PDF</button>
+        <button class="btn secondary" onclick="restartTest()">Rifai il test</button>
+      </div>
+    </div>
+    <footer>Test orientativo a cura del Dott. Luciano Rombi, Psicologo e Psicoterapeuta</footer>
+  </section>
+</div>
+
+<script>
+const questions = [
+  { text:"Quando parli con qualcuno, mantieni uno sguardo presente senza fissare in modo invasivo?", dim:"sguardo" },
+  { text:"Ti accorgi se il tuo tono di voce diventa freddo, duro o impaziente?", dim:"voce" },
+  { text:"Durante una conversazione difficile, riesci a mantenere una postura aperta e non difensiva?", dim:"postura" },
+  { text:"Se una persona cambia espressione del viso, te ne accorgi rapidamente?", dim:"lettura" },
+  { text:"Sai usare il silenzio senza farlo diventare punizione, ritiro o tensione?", dim:"regolazione" },
+  { text:"Quando sei irritato, riesci a evitare gesti bruschi o segnali corporei aggressivi?", dim:"regolazione" },
+  { text:"La tua mimica facciale è coerente con ciò che stai dicendo?", dim:"coerenza" },
+  { text:"Riesci a riconoscere quando una persona sorride ma appare tesa o trattenuta?", dim:"lettura" },
+  { text:"Quando ascolti, il tuo corpo comunica attenzione reale e non semplice attesa del tuo turno?", dim:"ascolto" },
+  { text:"Ti accorgi se ti avvicini troppo o ti allontani troppo dall'altro?", dim:"spazio" },
+  { text:"Nelle discussioni, riesci a non incrociare subito le braccia o chiuderti fisicamente?", dim:"postura" },
+  { text:"Il tuo tono di voce riesce a trasmettere calma anche quando il contenuto è serio?", dim:"voce" },
+  { text:"Sai distinguere uno sguardo interessato da uno sguardo controllante o giudicante?", dim:"sguardo" },
+  { text:"Quando qualcuno parla, osservi anche pause, esitazioni e cambiamenti del ritmo?", dim:"lettura" },
+  { text:"Se provi ansia, ti accorgi di come cambia il tuo respiro mentre comunichi?", dim:"regolazione" },
+  { text:"Usi i gesti delle mani in modo naturale, senza eccessiva rigidità o teatralità?", dim:"gesti" },
+  { text:"Riesci a non interrompere l'altro con microsegnali di insofferenza?", dim:"ascolto" },
+  { text:"La tua distanza fisica cambia in base al contesto, alla relazione e al livello di confidenza?", dim:"spazio" },
+  { text:"Quando dici di essere tranquillo, il tuo corpo appare davvero coerente con quella frase?", dim:"coerenza" },
+  { text:"Sai riconoscere quando il corpo dell'altro segnala disagio prima che lo dica a parole?", dim:"lettura" },
+  { text:"Nelle relazioni importanti, sai comunicare vicinanza anche con piccoli segnali non verbali?", dim:"ascolto" },
+  { text:"Quando devi porre un limite, riesci a farlo con fermezza ma senza intimidire?", dim:"regolazione" },
+  { text:"Il tuo volto lascia trasparire ascolto, curiosità e presenza durante il dialogo?", dim:"coerenza" },
+  { text:"Riesci a modulare il volume della voce in base alla sensibilità dell'interlocutore?", dim:"voce" },
+  { text:"Sai notare se una persona si ritrae, si irrigidisce o protegge il proprio spazio?", dim:"spazio" },
+  { text:"Quando sei coinvolto emotivamente, riesci comunque a mantenere contatto visivo equilibrato?", dim:"sguardo" },
+  { text:"I tuoi gesti aiutano a chiarire il messaggio invece di confonderlo?", dim:"gesti" },
+  { text:"Sai riconoscere se il tuo corpo comunica fretta, noia o distrazione?", dim:"ascolto" },
+  { text:"Quando una conversazione diventa tesa, sai rallentare corpo, voce e ritmo?", dim:"regolazione" },
+  { text:"In generale, senti che parole, tono, sguardo e postura raccontano lo stesso messaggio?", dim:"coerenza" }
+];
+
+const options = [
+  { label:"Quasi mai", value:1 },
+  { label:"A volte", value:2 },
+  { label:"Spesso", value:3 },
+  { label:"Quasi sempre", value:4 }
+];
+
+const dimensionNames = {
+  sguardo:"Sguardo",
+  voce:"Tono della voce",
+  postura:"Postura",
+  lettura:"Lettura dell'altro",
+  regolazione:"Regolazione emotiva",
+  coerenza:"Coerenza comunicativa",
+  ascolto:"Ascolto corporeo",
+  spazio:"Gestione della distanza",
+  gesti:"Gestualità"
+};
+
+function startTest() {
+  document.getElementById("intro").classList.remove("active");
+  document.getElementById("test").classList.add("active");
+  renderQuestions();
+  window.scrollTo(0,0);
+}
+
+function renderQuestions() {
+  const form = document.getElementById("quizForm");
+  form.innerHTML = "";
+  questions.forEach((q,index) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.innerHTML = `
+      <div class="question-title">${index + 1}. ${q.text}</div>
+      <div class="options">
+        ${options.map(opt => `
+          <label class="option">
+            <input type="radio" name="q${index}" value="${opt.value}" data-dim="${q.dim}" onchange="updateProgress()" />
+            <span>${opt.label}</span>
+          </label>
+        `).join("")}
+      </div>
+    `;
+    form.appendChild(card);
+  });
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+  document.getElementById("answered").textContent = answered;
+  document.getElementById("progressFill").style.width = (answered / questions.length * 100) + "%";
+  document.getElementById("error").style.display = "none";
+}
+
+function calculateResult(event) {
+  event.preventDefault();
+  const selected = document.querySelectorAll('input[type="radio"]:checked');
+  if (selected.length < questions.length) {
+    document.getElementById("error").style.display = "block";
+    return;
+  }
+
+  let total = 0;
+  const dims = {};
+  const counts = {};
+  selected.forEach(input => {
+    const value = Number(input.value);
+    const dim = input.dataset.dim;
+    total += value;
+    dims[dim] = (dims[dim] || 0) + value;
+    counts[dim] = (counts[dim] || 0) + 1;
+  });
+
+  let title, description, advice;
+  if (total <= 55) {
+    title = "Stile non verbale da rendere più consapevole";
+    description = "Il tuo profilo suggerisce che una parte importante della comunicazione non verbale potrebbe agire in modo automatico. Potresti non accorgerti sempre di ciò che trasmetti attraverso tono, postura, sguardo, distanza e microsegnali corporei.";
+    advice = "Area di crescita: allenare osservazione, rallentamento e consapevolezza corporea. Prima di chiederti cosa dire, chiediti: che cosa sta comunicando il mio corpo in questo momento?";
+  } else if (total <= 80) {
+    title = "Stile non verbale sensibile ma discontinuo";
+    description = "Hai una buona sensibilità comunicativa, ma può variare molto in base allo stress, al contesto e al coinvolgimento emotivo. In alcuni momenti sai leggere e modulare bene i segnali; in altri il corpo può anticipare tensione, difesa o distanza.";
+    advice = "Area di crescita: lavorare sulla coerenza tra emozione interna e segnale esterno. Il punto chiave non è controllare il corpo, ma renderlo più congruente e meno reattivo.";
+  } else if (total <= 103) {
+    title = "Stile non verbale consapevole e relazionale";
+    description = "Il tuo risultato indica una buona capacità di usare sguardo, voce, postura e spazio come strumenti relazionali. Probabilmente sai trasmettere presenza, ascolto e autorevolezza senza dipendere soltanto dalle parole.";
+    advice = "Area di crescita: affinare la lettura dei segnali sottili dell’altro, soprattutto nei momenti in cui la persona non verbalizza disagio, chiusura o bisogno di sicurezza.";
+  } else {
+    title = "Stile non verbale altamente integrato";
+    description = "Il tuo profilo suggerisce una comunicazione non verbale molto integrata: parole, tono, postura, sguardo e gestione dello spazio tendono a sostenersi reciprocamente. Questo può favorire fiducia, autorevolezza e profondità relazionale.";
+    advice = "Area di crescita: non trasformare la competenza comunicativa in eccessivo controllo. La comunicazione più efficace resta viva, autentica e capace di adattarsi alla persona che hai davanti.";
+  }
+
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("scoreText").textContent = `Punteggio totale: ${total} su 120`;
+  document.getElementById("resultDescription").textContent = description;
+  document.getElementById("advice").innerHTML = `<strong>Indicazione orientativa:</strong> ${advice}`;
+
+  const grid = document.getElementById("dimensionGrid");
+  grid.innerHTML = "";
+  const sortedDims = Object.keys(dims).map(dim => {
+    const avg = dims[dim] / counts[dim];
+    let level, interpretation;
+    if (avg < 2) {
+      level = "area debole";
+      interpretation = "può generare segnali poco chiari, difensivi o non coerenti con ciò che vorresti comunicare.";
+    } else if (avg < 3) {
+      level = "area intermedia";
+      interpretation = "funziona in alcuni contesti, ma tende a risentire di stress, emozione o insicurezza.";
+    } else if (avg < 3.6) {
+      level = "punto forte";
+      interpretation = "sostiene bene la relazione e rende il messaggio più credibile e leggibile.";
+    } else {
+      level = "punto molto forte";
+      interpretation = "è una risorsa comunicativa stabile, capace di trasmettere presenza, sicurezza e coerenza.";
+    }
+    return { dim, avg, level, interpretation };
+  }).sort((a,b) => b.avg - a.avg);
+
+  sortedDims.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "dimension";
+    div.innerHTML = `<strong>${dimensionNames[item.dim]}</strong><span class="small">${item.level} · media ${item.avg.toFixed(1)}/4<br>${item.interpretation}</span>`;
+    grid.appendChild(div);
+  });
+
+  document.getElementById("test").classList.remove("active");
+  document.getElementById("result").classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function restartTest() {
+  document.getElementById("result").classList.remove("active");
+  document.getElementById("intro").classList.add("active");
+  document.getElementById("quizForm").innerHTML = "";
+  document.getElementById("answered").textContent = "0";
+  document.getElementById("progressFill").style.width = "0%";
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
